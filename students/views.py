@@ -1,0 +1,38 @@
+from django.http import HttpResponseRedirect
+from django.shortcuts import render
+from django.urls import reverse
+from .models import Student
+from .forms import StudentForm
+
+# Create your views here.
+def index(request):
+    return render(request, 'students/index.html', {
+        'students': Student.objects.all()
+        })
+def view_student(request, id):
+    student = Student.objects.get(pk=id)
+    return HttpResponseRedirect(reverse('index'))
+def add(request):
+    if request.method == 'POST':
+        form = StudentForm(request.POST)
+        if form.is_valid():
+            new_student = Student(
+                student_number=form.cleaned_data['student_number'],
+                first_name=form.cleaned_data['first_name'],
+                last_name=form.cleaned_data['last_name'],
+                email=form.cleaned_data['email'],
+                field_of_study=form.cleaned_data['field_of_study'],
+                gpa=form.cleaned_data['gpa']
+            )
+            new_student.save()
+            return render(request, 'students/add.html', {
+                'form': StudentForm(),
+                'success': True
+            })
+        else:
+            # keep the invalid form so errors show
+            return render(request, 'students/add.html', {'form': form})
+    else:
+        # GET request → show empty form
+        form = StudentForm()
+        return render(request, 'students/add.html', {'form': form})
